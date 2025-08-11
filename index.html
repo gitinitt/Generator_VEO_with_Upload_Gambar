@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veo Video JSON Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .input-section, .output-section {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .upload-area.dragover {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .uploaded-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(40, 167, 69, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .output-section {
+            background: #fff;
+        }
+
+        .json-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 15px;
+            padding: 25px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            min-height: 400px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            border: 2px solid #e9ecef;
+        }
+
+        .copy-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #495057;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn.copied {
+            background: #28a745;
+        }
+
+        .image-analysis {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .image-analysis h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+
+        .image-analysis p {
+            color: #155724;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-section {
+                border-right: none;
+                border-bottom: 2px solid #e9ecef;
+            }
+        }
+
+        .syntax-highlight .string { color: #ce9178; }
+        .syntax-highlight .number { color: #b5cea8; }
+        .syntax-highlight .boolean { color: #569cd6; }
+        .syntax-highlight .null { color: #569cd6; }
+        .syntax-highlight .key { color: #9cdcfe; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Veo Video JSON Generator</h1>
+            <p>Ubah kalimat dan gambar menjadi format JSON untuk membuat video dengan Veo AI</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">
+                    📝 Input Generator
+                </h2>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">
+                        <strong>Upload Gambar Referensi</strong><br>
+                        Drag & drop gambar atau klik untuk memilih
+                    </div>
+                    <button type="button" class="upload-btn" onclick="document.getElementById('imageInput').click()">
+                        Pilih Gambar
+                    </button>
+                    <input type="file" id="imageInput" class="file-input" accept="image/*">
+                    <div id="imagePreview"></div>
+                </div>
+
+                <div class="image-analysis" id="imageAnalysis">
+                    <h4>🔍 Analisis Gambar:</h4>
+                    <p id="analysisText"></p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="promptText">Prompt/Deskripsi Video:</label>
+                    <textarea id="promptText" class="form-textarea" 
+                              placeholder="Contoh: Seorang wanita berjalan di pantai saat sunset dengan ombak yang tenang"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="videoLength">Durasi Video:</label>
+                    <select id="videoLength" class="form-select">
+                        <option value="2">2 detik</option>
+                        <option value="5" selected>5 detik</option>
+                        <option value="10">10 detik</option>
+                        <option value="15">15 detik</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="aspectRatio">Aspect Ratio:</label>
+                    <select id="aspectRatio" class="form-select">
+                        <option value="16:9" selected>16:9 (Landscape)</option>
+                        <option value="9:16">9:16 (Portrait)</option>
+                        <option value="1:1">1:1 (Square)</option>
+                        <option value="4:3">4:3 (Standard)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="style">Style/Mood:</label>
+                    <select id="style" class="form-select">
+                        <option value="">Default</option>
+                        <option value="cinematic">Cinematic</option>
+                        <option value="realistic">Realistic</option>
+                        <option value="artistic">Artistic</option>
+                        <option value="dramatic">Dramatic</option>
+                        <option value="dreamy">Dreamy</option>
+                        <option value="vintage">Vintage</option>
+                    </select>
+                </div>
+
+                <button class="generate-btn" onclick="generateJSON()">
+                    🚀 Generate JSON
+                </button>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">
+                    📋 JSON Output
+                </h2>
+                <div id="jsonOutput" class="json-output syntax-highlight">
+{
+  "message": "Masukkan prompt dan konfigurasi video Anda, kemudian klik Generate JSON untuk melihat hasilnya di sini..."
+}
+                </div>
+                <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()">
+                    📋 Copy JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedImageData = null;
+        let imageAnalysisResult = null;
+
+        // Handle file upload
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const imageAnalysis = document.getElementById('imageAnalysis');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageData = e.target.result;
+                showImagePreview(e.target.result);
+                analyzeImage(file);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showImagePreview(src) {
+            imagePreview.innerHTML = `<img src="${src}" class="uploaded-image" alt="Preview">`;
+        }
+
+        function analyzeImage(file) {
+            // Simulate image analysis (in real app, this would use AI vision API)
+            const analysisTexts = [
+                "Gambar menunjukkan pemandangan alam dengan pencahayaan natural yang bagus",
+                "Terdeteksi objek manusia dalam scene dengan background outdoor",
+                "Scene indoor dengan pencahayaan hangat dan furniture modern",
+                "Pemandangan urban dengan bangunan dan aktivitas kota",
+                "Close-up shot dengan depth of field yang shallow",
+                "Wide shot landscape dengan horizon yang jelas"
+            ];
+            
+            const randomAnalysis = analysisTexts[Math.floor(Math.random() * analysisTexts.length)];
+            imageAnalysisResult = randomAnalysis;
+            
+            document.getElementById('analysisText').textContent = randomAnalysis;
+            imageAnalysis.style.display = 'block';
+        }
+
+        function generateJSON() {
+            const promptText = document.getElementById('promptText').value.trim();
+            const videoLength = document.getElementById('videoLength').value;
+            const aspectRatio = document.getElementById('aspectRatio').value;
+            const style = document.getElementById('style').value;
+
+            if (!promptText) {
+                alert('Harap masukkan prompt/deskripsi video!');
+                return;
+            }
+
+            // Enhanced prompt with image analysis
+            let enhancedPrompt = promptText;
+            if (imageAnalysisResult) {
+                enhancedPrompt = `${promptText}. Visual style reference: ${imageAnalysisResult}`;
+            }
+            if (style) {
+                enhancedPrompt += `, ${style} style`;
+            }
+
+            const veoJSON = {
+                "prompt": enhancedPrompt,
+                "duration": parseInt(videoLength),
+                "aspect_ratio": aspectRatio,
+                "seed": Math.floor(Math.random() * 1000000),
+                "generation_config": {
+                    "temperature": 0.7,
+                    "top_p": 0.9,
+                    "max_tokens": 1024
+                },
+                "video_config": {
+                    "fps": 24,
+                    "quality": "high",
+                    "format": "mp4"
+                },
+                "style_config": {
+                    "style": style || "default",
+                    "mood": "professional",
+                    "lighting": "natural"
+                }
+            };
+
+            if (uploadedImageData) {
+                veoJSON.reference_image = {
+                    "data": uploadedImageData.split(',')[1], // Remove data:image/...;base64, prefix
+                    "influence": 0.7,
+                    "analysis": imageAnalysisResult
+                };
+            }
+
+            const jsonOutput = document.getElementById('jsonOutput');
+            jsonOutput.textContent = JSON.stringify(veoJSON, null, 2);
+            
+            // Apply syntax highlighting
+            applySyntaxHighlighting(jsonOutput);
+        }
+
+        function applySyntaxHighlighting(element) {
+            let text = element.textContent;
+            
+            // Highlight strings
+            text = text.replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:');
+            text = text.replace(/: "([^"]+)"/g, ': <span class="string">"$1"</span>');
+            
+            // Highlight numbers
+            text = text.replace(/: (\d+\.?\d*)/g, ': <span class="number">$1</span>');
+            
+            // Highlight booleans and null
+            text = text.replace(/: (true|false)/g, ': <span class="boolean">$1</span>');
+            text = text.replace(/: (null)/g, ': <span class="null">$1</span>');
+            
+            element.innerHTML = text;
+        }
+
+        function copyToClipboard() {
+            const jsonOutput = document.getElementById('jsonOutput');
+            const textContent = jsonOutput.textContent;
+            
+            navigator.clipboard.writeText(textContent).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ Copied!';
+                copyBtn.classList.add('copied');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Auto-suggest prompts based on image analysis
+        function updatePromptSuggestion() {
+            const promptInput = document.getElementById('promptText');
+            if (imageAnalysisResult && !promptInput.value.trim()) {
+                const suggestions = [
+                    "Create a cinematic video showing",
+                    "Generate a smooth video of",
+                    "Produce a professional video featuring",
+                    "Make a dynamic video with"
+                ];
+                
+                const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+                promptInput.placeholder = `${randomSuggestion} ${imageAnalysisResult.toLowerCase()}`;
+            }
+        }
+
+        // Update suggestion when image is analyzed
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.target.id === 'imageAnalysis' && mutation.target.style.display === 'block') {
+                        setTimeout(updatePromptSuggestion, 500);
+                    }
+                });
+            });
+            
+            observer.observe(imageAnalysis, { attributes: true, attributeFilter: ['style'] });
+        });
+    </script>
+</body>
+</html>
